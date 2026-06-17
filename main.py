@@ -9,58 +9,14 @@ import pandas as pd
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
-file_path = "data/CL2E_CL3E EBOM Master cross reference.xlsx"
+file_path = "data/master_data.csv"
 
 
 # =========================
-# ✅ MASTER SHEET 로딩
+# ✅ MASTER CSV 로딩 (속도 최적화)
 # =========================
-raw = pd.read_excel(file_path, sheet_name="MASTER", engine="openpyxl", header=None)
-
-# ✅ 헤더 행 찾기
-header_row = None
-for i in range(len(raw)):
-    if raw.iloc[i].astype(str).str.contains("LS PART NUMBER").any():
-        header_row = i
-        break
-
-if header_row is None:
-    raise Exception("헤더 못찾음")
-
-df = raw.iloc[header_row + 1:].copy()
-df.columns = raw.iloc[header_row]
-df.columns = df.columns.astype(str).str.strip()
-
-# ✅ 컬럼 찾기
-# ls_col = [c for c in df.columns if "LS PART NUMBER" in c][0]
-# cnh_col = [c for c in df.columns if "EQUIVALENT CNH PN" in c][0]
-
-ls_col = df.columns[1]
-cnh_col = df.columns[2]
-spring_col = df.columns[3]
-plain_col = df.columns[4]
-desc_col = df.columns[5]
-
-# ✅ 🔥 Description 컬럼 정확히 찾기
-# desc_col = None
-# for col in df.columns:
-#    if "Category/ Remarks" in col:
-#        desc_col = col
-#        break
-
-if desc_col is None:
-    raise Exception("Description 컬럼 없음")
-
-# ✅ 데이터 정리
-df = df[[ls_col, cnh_col, spring_col, plain_col, desc_col]]
-df = df.dropna(subset=[ls_col, cnh_col])
-
-for col in [ls_col, cnh_col]:
-    df[col] = df[col].astype(str).str.replace(".0", "", regex=False).str.strip()
-
-df[spring_col] = df[spring_col].fillna("").astype(str)
-df[plain_col] = df[plain_col].fillna("").astype(str)
-df[desc_col] = df[desc_col].fillna("").astype(str)
+# 모든 컬럼을 문자열(str)로 강제 로드하여 자동 데이터 포맷팅 유실을 방지합니다.
+df = pd.read_csv(file_path, dtype=str).fillna("")
 
 # ✅ LS 기준 dict
 ls_dict = {}
@@ -70,15 +26,15 @@ cnh_dict = {}
 for _, r in df.iterrows():
 
     data = {
-        "ls": r[ls_col],
-        "cnh": r[cnh_col],
-        "spring": r[spring_col],
-        "plain": r[plain_col],
-        "desc": r[desc_col]
+        "ls": r["ls"],
+        "cnh": r["cnh"],
+        "spring": r["spring"],
+        "plain": r["plain"],
+        "desc": r["desc"]
     }
 
-    ls_dict[r[ls_col]] = data
-    cnh_dict[r[cnh_col]] = data
+    ls_dict[r["ls"]] = data
+    cnh_dict[r["cnh"]] = data
 
 
 # =========================
