@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>Part 조회 시스템</title>
+
+<style>
+body { text-align:center; font-family:Arial; margin-top:50px; }
+input { width:260px; height:40px; margin:10px; padding-left:10px; }
+button { height:40px; width:120px; cursor:pointer; }
+table { margin:25px auto; border-collapse:collapse; width:900px; }
+th, td { border:1px solid #333; padding:10px; }
+th { background:#ddd; }
+</style>
+
+</head>
+
+<body>
+
+<h2>LS ↔ CNH Part 조회 시스템</h2>
+
+<!-- LS 검색 -->
+<div>
+    <input id="ls_input" placeholder="LS Part No 입력">
+    <button onclick="searchLS()">LS 검색</button>
+</div>
+
+<!-- CNH 검색 -->
+<div>
+    <input id="cnh_input" placeholder="CNH Part No 입력">
+    <button onclick="searchCNH()">CNH 검색</button>
+</div>
+
+<table>
+<thead>
+<tr>
+    <th>LS Part No</th>
+    <th>CNH Part No</th>
+    <th>Spring</th>
+    <th>Plain</th>
+    <th>Description</th>
+</tr>
+</thead>
+
+<tbody id="resultBody"></tbody>
+</table>
+
+<!-- ✅ 정확한 script 연결 -->
+<script src="/static/script.js"></script>
+
+</body>
+</html>
